@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <title layout:title-pattern="Quản lý Video">Quản lý Video</title>
+</head>
+
+<body>
+<div layout:fragment="content">
+
+  <div class="card shadow mb-4">
+
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+      <h6 class="m-0 font-weight-bold text-primary">Danh sách Video</h6>
+
+      <!-- Search -->
+      <div class="input-group w-25">
+        <input id="searchBox" type="text" class="form-control" placeholder="Search video...">
+        <button id="btnSearch" class="btn btn-primary">Tìm</button>
+      </div>
+
+      <a href="/admin/videos/create" class="btn btn-primary btn-sm">+ Thêm Video</a>
+    </div>
+
+    <div class="card-body">
+
+      <table class="table table-bordered" id="videoTable">
+        <thead>
+        <tr>
+          <th>ID</th>
+          <th>Title</th>
+          <th>Poster</th>
+          <th>Views</th>
+          <th>Description</th>
+          <th>Status</th>
+          <th>Category</th>
+          <th>Action</th>
+        </tr>
+        </thead>
+        <tbody id="videoBody">
+        <!-- AJAX render -->
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+
+</div>
+<script>
+  // Load danh sách video
+  function loadVideos(keyword = "") {
+    $.ajax({
+      url: "/api/video",
+      method: "GET",
+      success: function (res) {
+        if (!res.success) return;
+
+        let data = res.data;
+
+        // Nếu có tìm kiếm thì filter ở client
+        if (keyword !== "") {
+          data = data.filter(v =>
+                  v.title.toLowerCase().includes(keyword.toLowerCase())
+          );
+        }
+
+        let html = "";
+
+        data.forEach(v => {
+          html += `
+                        <tr>
+                            <td>${v.id}</td>
+                            <td>${v.title}</td>
+                            <td><img src="/uploads/${v.poster}" style="height:50px"></td>
+                            <td>${v.views}</td>
+                            <td>${v.description}</td>
+                            <td>${v.active ? "Active" : "Inactive"}</td>
+                            <td>${v.category.categoryName}</td>
+                            <td>
+                                <a href="/admin/videos/edit/${v.id}" class="btn btn-warning btn-sm">Sửa</a>
+                                <button class="btn btn-danger btn-sm" onclick="deleteVideo(${v.id})">Xóa</button>
+                            </td>
+                        </tr>
+                    `;
+        });
+
+        $("#videoBody").html(html);
+      }
+    });
+  }
+
+  // Xóa video AJAX
+  function deleteVideo(id) {
+    if (!confirm("Xóa video?")) return;
+
+    $.ajax({
+      url: "/api/video/deleteVideo?id=" + id,
+      method: "DELETE",
+      success: function (res) {
+        alert(res.message);
+        loadVideos();
+      }
+    });
+  }
+
+  // Search
+  $("#btnSearch").click(function () {
+    const keyword = $("#searchBox").val();
+    loadVideos(keyword);
+  });
+
+  $("#searchBox").keyup(function () {
+    const keyword = $(this).val();
+    loadVideos(keyword);
+  });
+
+  // Tải danh sách lúc mở trang
+  loadVideos();
+</script>
+
+</body>
+
+</html>

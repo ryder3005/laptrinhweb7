@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+
+<head>
+  <meta charset="UTF-8">
+  <title layout:title-pattern="Quản lý User">Quản lý User</title>
+</head>
+
+<body>
+<div layout:fragment="content">
+
+  <div class="card shadow mb-4">
+
+    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+      <h6 class="m-0 font-weight-bold text-primary">Danh sách User</h6>
+      <div>
+        <form th:action="@{/admin/users}" method="get" class="d-flex">
+          <div class="input-group">
+            <input type="text"
+                   name="q"
+                   th:value="${q}"
+                   class="form-control bg-light border-0 small"
+                   placeholder="Search username, email...">
+
+            <div class="input-group-append">
+              <button class="btn btn-primary" type="submit">
+                <i class="fas fa-search fa-sm"></i>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+      <a th:href="@{/admin/users/create}" class="btn btn-primary btn-sm">
+        + Thêm User
+      </a>
+    </div>
+
+    <div class="card-body">
+
+      <table class="table table-bordered">
+        <thead>
+        <tr>
+          <th>Username</th>
+          <th>Full Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Admin</th>
+          <th>Active</th>
+          <th>Action</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="u : ${users}">
+          <td th:text="${u.username}"></td>
+          <td th:text="${u.fullName}"></td>
+          <td th:text="${u.email}"></td>
+          <td th:text="${u.phone}"></td>
+          <td>
+            <span th:text="${u.admin ? 'Có' : 'Không'}"></span>
+          </td>
+          <td>
+            <span th:text="${u.active ? 'Kích hoạt' : 'Tắt'}"></span>
+          </td>
+          <td>
+            <a class="btn btn-warning btn-sm"
+               th:href="@{/admin/users/edit/{username}(username=${u.username})}">
+              Sửa
+            </a>
+
+            <form th:action="@{/admin/users/delete}" method="post" style="display:inline">
+              <input type="hidden" name="username" th:value="${u.username}">
+              <button class="btn btn-danger btn-sm" onclick="return confirm('Xóa user?')">
+                Xóa
+              </button>
+            </form>
+
+          </td>
+        </tr>
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
